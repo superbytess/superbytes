@@ -29,6 +29,9 @@ export class Superbytes {
       for (let i = 1; i <= this._units.length - 1; i++) {
         if (bytes >= Math.pow(this._divider, i) && bytes < Math.pow(this._divider, i + 1)) {
           const friendlyNumber = (bytes / Math.pow(this._divider, i)).toFixed(precision);
+          if (Number(friendlyNumber) === this._divider && i + 1 < this._units.length) {
+            return `${(1).toFixed(precision)} ${this._units[i + 1]}`;
+          }
           return `${friendlyNumber} ${this._units[i]}`;
         }
       }
