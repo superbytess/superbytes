@@ -1,6 +1,25 @@
 import { superbytes } from '../src/index';
 
 describe('Superbytes general', () => {
+  describe('Rounding at unit boundaries', () => {
+    test('promotes values that round to the divider', () => {
+      expect(superbytes(1048575)).toBe('1.00 MiB');
+      expect(superbytes(999999, { metric: 'si' })).toBe('1.00 MB');
+      expect(superbytes(1048575, { precision: 0 })).toBe('1 MiB');
+      expect(superbytes(999999999, true, 3)).toBe('1.000 GB');
+    });
+
+    test('keeps the lower unit when the displayed value is below the divider', () => {
+      expect(superbytes(1048575, { digits: 3 })).toBe('1023.999 KiB');
+      expect(superbytes(999994, true)).toBe('999.99 kB');
+    });
+
+    test('does not advance past the largest available unit', () => {
+      expect(superbytes(1023.999 * 1024 ** 8)).toBe('1024.00 YiB');
+      expect(() => superbytes(1024 ** 9)).toThrow(RangeError);
+    });
+  });
+
   describe('Legacy args', () => {
     test('Only bytes', () => {
       expect(superbytes(0)).toBe('0 B');
